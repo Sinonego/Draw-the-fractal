@@ -1,79 +1,57 @@
-import tkinter as tk
-import turtle
-import time
+import pygame
+import pygame_gui
 
-PHI = (1 + 5 ** 0.5) / 2   # ≈ 1.618
+PHI = (1 + 5 ** 0.5) / 2
 
-#======================Setings=========================
-#tree
-branche_angel = 45
-branche_distance = 200
-branche_wideness = 1
-branche_count = 11
-
-#turtle
-initial_x = 0
-initial_y = -200
-
-#other
-update_every_branche = True
-deley_before_drawing = 0.1
-#======================================================
-
-root = tk.Tk()
-root.geometry("800x600")
-
-canvas = tk.Canvas(root, width=800, height=600)
-canvas.pack(fill="both", expand=True)
-
-screen = turtle.TurtleScreen(canvas)
-screen.tracer(0)
-
-t = turtle.RawTurtle(screen)
-t.pensize(branche_wideness)
-t.hideturtle()
-
-turtle_list = []
-turtle_list.append(t)
-
-def draw(n):
-    global branche_distance, turtle_list
-    t.penup()
-    t.goto(initial_x, initial_y)             #start point coords
-    t.setheading(90)
-    t.pendown()
-    t.forward(branche_distance)
+FPS = 60
+MENU_WIDTH = 300
+TRUNK_LENGTH = 200
+BACKGROUND_COLOR = pygame.Color("white")
+LINE_COLOR = pygame.Color("black")
 
 
-    for _ in range(n):
-        branche_distance /= PHI
-        trtl_list = []
+def main():
+    pygame.init()
+    pygame.display.set_caption("Fractal")
 
-        for trtl in turtle_list:
-            copy_t = trtl.clone()
-            trtl_list.append(copy_t)
-            trtl_list.append(trtl)
+    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    width, height = screen.get_size()
 
-            trtl.left(branche_angel)      
-            trtl.forward(branche_distance)
+    manager = pygame_gui.UIManager((width, height))
+    menu = pygame_gui.elements.UIPanel(
+        relative_rect=pygame.Rect(-10, -10, MENU_WIDTH, height + 50), # прибрати щілини
+        manager=manager,
+    )
+    menu.hide()
 
-            copy_t.left(-branche_angel)      
-            copy_t.forward(branche_distance)
+    clock = pygame.time.Clock()
+    is_running = True
+
+    while is_running:
+        time_delta = clock.tick(FPS) / 1000
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                is_running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    is_running = False
+                elif event.key == pygame.K_TAB:
+                    if menu.visible:
+                        menu.hide()
+                    else:
+                        menu.show()
+
+            manager.process_events(event)
+
+        manager.update(time_delta)
+
+        screen.fill(BACKGROUND_COLOR)
+        manager.draw_ui(screen)
+        pygame.display.flip()
+
+    pygame.quit()
 
 
-        turtle_list = trtl_list
-        time.sleep(deley_before_drawing)
-
-
-        if update_every_branche:
-            screen.update()
-        else:
-            pass
-
-        print(_)
-
-    print('done')
-
-        
-draw(branche_count)
-root.mainloop()
+if __name__ == "__main__":
+    main()
